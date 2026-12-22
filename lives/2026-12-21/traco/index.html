@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traço • Laboratório de visão da UniPDS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15263e;background:#f6f6f0;font:16px/1.45 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:0 28px 32px}header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:19px 0;border-bottom:1px solid #ced4da}b.logo{font-size:24px;letter-spacing:-1px}small,.hint,footer{font-size:14px;color:#506076}.tag,h3{font:bold 12px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}.tag{color:#135d51}h1{letter-spacing:-.05em;font-size:clamp(32px,4vw,52px);line-height:1.08;margin:0 0 9px}h2{font-size:21px;letter-spacing:-.6px;margin:0 0 15px}h3{color:#2954bb;margin:0 0 6px}p{margin:0}.intro{margin:32px 0 24px}button,a{font:inherit;cursor:pointer;color:#153c9e;font-weight:600}button{background:white;border:1px solid #c7d0dd;border-radius:9px;padding:10px 14px;font-size:14px}button:hover,button:focus-visible{border-color:#2559ef;background:#e6edff}button.primary{background:#1a48ca;color:white;border-color:#1a48ca}button.primary:hover{background:#143491}
+.cols{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:16px}article,section{border-radius:18px;border:1px solid #d9dfe4;background:white;padding:22px;min-width:0}canvas{display:block;width:100%;image-rendering:pixelated}
+#pen{touch-action:none;cursor:crosshair;background:radial-gradient(#52617f 1px,transparent 1px) center/20px 20px,#101f38;border-radius:12px;image-rendering:auto;max-width:295px;margin:auto}
+.actions{display:flex;gap:9px;margin:13px 0 9px}.actions button{flex:auto;padding:9px 3px}
+#stage{display:flex;align-items:center;gap:15px;margin-bottom:18px}#stage canvas{width:76px;border-radius:6px}#maps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 16px}#maps button{padding:3px;font:12px monospace}#maps button[aria-pressed=true]{background:#2852ca;color:white;border-color:#2852ca}#maps canvas{border-radius:5px;margin-bottom:3px}
+#leader{font-size:58px;font-weight:750;letter-spacing:-3px;color:#1d49c7;line-height:1}#verdict{background:#eef3ff;border-radius:12px;padding:12px 16px;margin-bottom:12px}#conf{font-size:23px;font-weight:700;color:#1d49c7}
+.bar{display:grid;grid-template-columns:14px auto 65px;gap:10px;font:14px/1.9 ui-monospace,monospace;align-items:center}.bar div{background:#ecf0f6;border-radius:4px;overflow:hidden}.bar i{display:block;height:10px;background:#8caae8}.best i{background:#174fd6}.best{font-weight:bold;color:#174fd6}.bar span{text-align:right}
+#inspect{margin-top:16px}#inside{display:flex;gap:24px;align-items:center;justify-content:space-around;flex-wrap:wrap;margin-top:24px}
+#grid{width:210px;cursor:crosshair;touch-action:none}#pool{width:104px}.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:8px 0}.matrix span{background:#edf1f6;padding:7px 6px;font:13px monospace;text-align:center;border-radius:4px}.matrix span.neg{background:#ffebde;color:#973500}.matrix span.pos{background:#e2ebff;color:#153c9e}
+#formula{background:#10223e;color:white;border-radius:10px;margin:18px 0 9px;padding:14px;font:16px/1.7 monospace}#formula b{color:#80f2d5}
+footer{padding:18px 0}#reveal{padding-top:10px;color:#964214;font-weight:600}#reveal:empty{display:none}
+@media(max-width:880px){main{padding:0 14px}.cols{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;grid-row:2}#maps{grid-template-columns:repeat(8,1fr)}.intro{margin:20px 0}article,section{padding:16px}}
+@media(max-width:590px){.cols{display:flex;flex-direction:column}.mid{order:3}h3 span{display:none}#maps{grid-template-columns:repeat(4,1fr)}header small{display:none}header{padding:11px 0}.intro .hint{display:none}#pen{max-width:240px}#inside{gap:16px}.matrix span{padding:6px 3px;font-size:12px}#inside>div:first-child{width:100%}#grid{margin:auto}h2{margin-bottom:10px}}
+</style>
+<main><header><b class="logo">Traço <small> / UniPDS</small></b><span class="tag">● Inferência local</span></header>
+<div class="intro line"><div><h1>Que número você escreveu?</h1><p class="hint">Desenhe um dígito de 0 a 9 e acompanhe a rede enquanto você escreve.</p></div><button class="primary" id="erro">Ver um erro real da rede ↗</button></div>
+<div class="cols">
+<article><h3><span>01 / </span>Entrada</h3><h2>Escreva aqui</h2>
+<canvas id="pen" width="336" height="336" aria-label="Desenhe um número com o dedo ou mouse"></canvas>
+<div class="actions"><button id="clear">Limpar</button><button id="undo">Desfazer</button><button id="sample">Exemplo ↻</button></div>
+<p class="hint" id="origin"></p><p id="reveal"></p></article>
+<article class="mid"><h3><span>02 / </span>Convolução</h3><h2>O que os filtros detectam?</h2>
+<div id="stage"><canvas id="input" width="28" height="28"></canvas><p><b>28 × 28 pixels</b><br><small>Um valor por pixel, do fundo escuro ao traço branco.</small></p></div>
+<p class="hint">Escolha um dos oito mapas de ativação.</p><div id="maps"></div>
+<p class="hint">O amarelo indica uma resposta forte do filtro. Cada mapa tem sua própria escala.</p>
+</article>
+<article><h3><span>03 / </span>Classificação</h3><h2>Palpite da rede</h2>
+<div class="line" id="verdict" aria-live="polite"><span id="leader"></span><span id="conf"></span></div>
+<div id="bars"></div><p class="hint">A softmax divide a pontuação entre dez classes. A rede pode errar mesmo com pontuação alta.</p></article>
+</div>
+<section id="inspect"><div class="line"><h2 id="ft">Por dentro do filtro</h2><button id="peak">Localizar maior ativação</button></div>
+<p>Toque no mapa ampliado para escolher uma posição. A rede multiplica os nove pixels pelos nove pesos e soma os produtos.</p>
+<div id="inside"><div><canvas id="grid" width="260" height="260" tabindex="0" aria-label="Mapa do filtro. Use as setas para mover a seleção."></canvas><small id="coords"></small></div>
+<div>Pixels<div class="matrix" id="px"></div></div><div>Pesos<div class="matrix" id="wt"></div></div><div>Produtos<div class="matrix" id="mul"></div></div>
+<div>Max pooling<canvas width="13" height="13" id="pool"></canvas><small>13 × 13</small></div></div>
+<div id="formula"></div><p class="hint">A ReLU zera resultados negativos. O max pooling guarda o maior valor do bloco de 2 × 2 em laranja. Valores exibidos com arredondamento.</p>
+<p style="margin-top:12px">Depois, 16 filtros geram novos mapas. Outro max pooling deixa 400 valores que a última camada combina em dez pontuações.</p></section>
+<footer><span id="stats"></span><span>O desenho fica neste dispositivo.</span></footer>
+</main>
+<script src="modelo.js"></script><script src="rede.js"></script><script src="app.js"></script>
+</html>
